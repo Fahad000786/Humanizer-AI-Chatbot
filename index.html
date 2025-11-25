@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fahad AI Suite - Enhanced Generator & Humanizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.5/dist/purify.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0f1224;
+            --card: #0b1020;
+            --muted: #bfc4d8;
+            --accent: #7b68ee;
+            --accent-2: #34d399;
+            --focus-ring: #60a5fa;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(180deg, #060616 0%, var(--bg) 100%);
+            color: var(--muted);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        /* Enhanced Focus Styles for Accessibility */
+        *:focus {
+            outline: 2px solid var(--focus-ring);
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+        
+        .focus-visible:focus {
+            outline: 2px solid var(--focus-ring);
+            outline-offset: 2px;
+        }
+        
+        button:focus, select:focus, input:focus, textarea:focus {
+            outline: 2px solid var(--focus-ring);
+            outline-offset: 2px;
+        }
+        
+        /* Skip to main content link */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 6px;
+            background: var(--accent);
+            color: white;
+            padding: 8px;
+            text-decoration: none;
+            border-radius: 4px;
+            z-index: 1000;
+        }
+        
+        .skip-link:focus {
+            top: 6px;
+        }
+        
+        /* Improved visual hierarchy */
+        .gradient-bg {
+            background: linear-gradient(135deg, var(--accent) 0%, #6a5acd 100%);
+        }
+        
+        .bg-dark-primary {
+            background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+        }
+        
+        .card-shadow {
+            box-shadow: 0 6px 18px rgba(2,6,23,0.6);
+        }
+        
+        .border-dark {
+            border-color: rgba(255,255,255,0.04);
+        }
+        
+        /* Message styling */
+        .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+        
+        .ai-avatar {
+            background: linear-gradient(90deg, #6a5acd, #7b68ee);
+            color: white;
+        }
+        
+        .user-avatar {
+            background: #111827;
+            color: #d1d5db;
+        }
+        
+        .error-avatar {
+            background: #7f1d1d;
+            color: #fee2e2;
+        }
+        
+        .message {
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+        }
+        
+        .ai-message {
+            background: linear-gradient(180deg, rgba(123,104,238,0.06), rgba(106,90,205,0.03));
+        }
+        
+        .user-message {
+            background: rgba(255,255,255,0.02);
+        }
+        
+        .error-message {
+            background: rgba(127,29,29,0.06);
+            border: 1px solid rgba(127,29,29,0.25);
+        }
+        
+        /* Loading animation */
+        .loading-dots span {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: dot 1s infinite;
+        }
+        
+        .loading-dots span:nth-child(2) { animation-delay: 0.15s; }
+        .loading-dots span:nth-child(3) { animation-delay: 0.3s; }
+        
+        @keyframes dot {
+            0% { transform: translateY(0); opacity: 0.5; }
+            50% { transform: translateY(-6px); opacity: 1; }
+            100% { transform: translateY(0); opacity: 0.5; }
+        }
+        
+        /* Language selector styling */
+        .language-select {
+            background-color: #1a1a2e !important;
+            color: #ffffff !important;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .language-select option {
+            background-color: #1a1a2e !important;
+            color: #ffffff !important;
+        }
+        
+        /* Status indicator */
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-connected { background-color: #22c55e; }
+        .status-connecting { background-color: #f59e0b; }
+        .status-error { background-color: #ef4444; }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        /* Responsive design improvements */
+        @media (max-width: 768px) {
+            .container { padding: 1rem; }
+            .grid { grid-template-columns: 1fr; gap: 1rem; }
+            .text-lg { font-size: 1.1rem; }
+        }
+        
+        /* High contrast mode support */
+        @media (prefers-contrast: high) {
+            :root {
+                --bg: #000000;
+                --card: #1a1a1a;
+                --muted: #ffffff;
+                --accent: #0099ff;
+            }
+        }
+        
+        /* Reduced motion support */
+        @media (prefers-reduced-motion: reduce) {
+            * { animation-duration: 0.01ms !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Skip to main content link for screen readers -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    
+    <header class="gradient-bg text-white py-4" role="banner">
+        <div class="container mx-auto px-6 flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <i class="fas fa-robot text-2xl" aria-hidden="true"></i>
+                <div>
+                    <h1 class="text-xl font-bold">Fahad AI Suite</h1>
+                    <p class="text-purple-200 text-sm">Enhanced AI Content Generator & Humanizer</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <!-- Language Selection -->
+                <div class="flex items-center space-x-2">
+                    <label for="languageSelect" class="text-sm sr-only">Select Language:</label>
+                    <select id="languageSelect" class="language-select text-sm px-2 py-1 rounded" 
+                            aria-label="Select language for speech recognition">
+                        <option value="en-US">🇺🇸 English (US)</option>
+                        <option value="en-GB">🇬🇧 English (UK)</option>
+                        <option value="es-ES">🇪🇸 Spanish</option>
+                        <option value="fr-FR">🇫🇷 French</option>
+                        <option value="de-DE">🇩🇪 German</option>
+                        <option value="it-IT">🇮🇹 Italian</option>
+                        <option value="pt-BR">🇧🇷 Portuguese</option>
+                        <option value="zh-CN">🇨🇳 Chinese</option>
+                        <option value="ja-JP">🇯🇵 Japanese</option>
+                        <option value="ko-KR">🇰🇷 Korean</option>
+                    </select>
+                </div>
+                
+                <!-- Connection Status -->
+                <div id="connectionStatus" class="status-indicator" role="status" aria-live="polite">
+                    <div id="statusDot" class="status-dot status-connecting"></div>
+                    <span id="statusText" class="text-sm">Connecting...</span>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <main id="main-content" class="container mx-auto px-6 py-6 grid lg:grid-cols-2 gap-6" role="main">
+        <!-- AI Chat Panel -->
+        <section class="bg-dark-primary rounded-xl card-shadow border border-dark" 
+                 aria-labelledby="generator-heading">
+            <header class="gradient-bg text-white p-4">
+                <h2 id="generator-heading" class="text-lg font-semibold flex items-center">
+                    <i class="fas fa-comments mr-2" aria-hidden="true"></i>
+                    AI Content Generator
+                </h2>
+                <p class="text-purple-200 text-sm">Generate content with AI assistance</p>
+            </header>
+            
+            <div id="chatMessages" class="h-80 overflow-y-auto p-4" role="log" aria-live="polite" 
+                 aria-label="Chat conversation">
+                <div class="message ai-message" role="article">
+                    <div class="flex items-start gap-3 mb-2">
+                        <div class="avatar ai-avatar" aria-hidden="true">F</div>
+                        <div class="flex-1">
+                            <div class="font-medium">Fahad AI</div>
+                            <p>Hello! I'm Fahad AI. Ask me to generate content for you. I support multiple languages and can help with various writing tasks.</p>
+                        </div>
+                        <button id="welcomeTTSButton"
+                                class="text-purple-300 hover:text-purple-100 p-1 rounded focus:outline-none"
+                                aria-label="Play audio for this message">
+                            <i class="fas fa-volume-up" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-4 border-t border-dark">
+                <div class="flex gap-3 mb-3">
+                    <div class="flex-1">
+                        <label for="chatInput" class="sr-only">Enter your message</label>
+                        <textarea id="chatInput" 
+                                  rows="2" 
+                                  placeholder="Ask me to generate content..." 
+                                  class="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none"
+                                  aria-describedby="chat-help"
+                                  maxlength="2000"></textarea>
+                        <div id="chat-help" class="text-xs text-gray-400 mt-1">
+                            Press Ctrl+Enter to send, or use the microphone button for voice input
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <button id="voiceButton" 
+                                class="bg-red-500 hover:bg-red-600 text-white p-3 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-red-400"
+                                aria-label="Start voice input"
+                                title="Click to start voice input">
+                            <i class="fas fa-microphone" aria-hidden="true"></i>
+                        </button>
+                        <button id="sendButton" 
+                                class="bg-purple-500 hover:bg-purple-600 text-white p-3 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-purple-400"
+                                aria-label="Send message">
+                            <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <button id="transferButton" 
+                        disabled 
+                        class="w-full bg-green-500 hover:bg-green-600 disabled:bg-gray-600 text-white py-2 rounded-lg transition-colors flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-green-400"
+                        aria-label="Transfer latest AI response to humanizer">
+                    <i class="fas fa-arrow-right mr-2" aria-hidden="true"></i>
+                    Transfer Latest Response to Humanizer
+                </button>
+            </div>
+        </section>
+        
+        <!-- Humanizer Panel -->
+        <section class="bg-dark-primary rounded-xl card-shadow border border-dark" 
+                 aria-labelledby="humanizer-heading">
+            <header class="bg-gradient-to-r from-green-500 to-teal-600 text-white p-4">
+                <h2 id="humanizer-heading" class="text-lg font-semibold flex items-center">
+                    <i class="fas fa-magic mr-2" aria-hidden="true"></i>
+                    Content Humanizer
+                </h2>
+                <p class="text-green-200 text-sm">Transform AI content to human-like text</p>
+            </header>
+            
+            <div class="p-4">
+                <div class="mb-4">
+                    <label for="inputText" class="block text-sm font-medium text-gray-300 mb-2">
+                        Input Text:
+                    </label>
+                    <textarea id="inputText" 
+                              placeholder="Paste your AI-generated content here..." 
+                              rows="8" 
+                              class="w-full p-3 bg-gray-800 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 resize-none"
+                              maxlength="5000"
+                              aria-describedby="input-help"></textarea>
+                    <div id="input-help" class="text-xs text-gray-400 mt-1">
+                        Maximum 5000 characters. Content will be sanitized for security.
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label for="styleSelect" class="block text-sm font-medium text-gray-300 mb-2">
+                            Writing Style:
+                        </label>
+                        <select id="styleSelect" 
+                                class="w-full p-2 bg-gray-800 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                            <option value="casual">Casual & Conversational</option>
+                            <option value="professional">Professional & Formal</option>
+                            <option value="academic">Academic & Scholarly</option>
+                            <option value="creative">Creative & Engaging</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="keywords" class="block text-sm font-medium text-gray-300 mb-2">
+                            SEO Keywords (optional):
+                        </label>
+                        <input type="text" 
+                               id="keywords" 
+                               placeholder="keyword1, keyword2, keyword3" 
+                               class="w-full p-2 bg-gray-800 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500"
+                               maxlength="200">
+                    </div>
+                </div>
+                
+                <button id="humanizeBtn" 
+                        class="w-full bg-green-500 hover:bg-green-600 disabled:bg-gray-600 text-white py-3 rounded-lg transition-colors font-medium mb-4 focus:outline-none focus:ring-2 focus:ring-green-400">
+                    <i class="fas fa-magic mr-2" aria-hidden="true"></i>
+                    Humanize Content
+                </button>
+                
+                <div class="mb-4">
+                    <h3 class="text-md font-medium text-gray-300 mb-3">Humanized Result:</h3>
+                    <div id="outputContent" 
+                         class="w-full min-h-32 p-4 bg-gray-800 border border-gray-600 rounded-lg"
+                         role="region"
+                         aria-live="polite"
+                         aria-label="Humanized content output">
+                        <p class="text-gray-500 italic">Your humanized content will appear here...</p>
+                    </div>
+                </div>
+                
+                <div class="flex gap-2 mb-4">
+                    <button id="copyButton" 
+                            disabled 
+                            class="bg-blue-500 hover:bg-blue-600 disabled:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+                        <i class="fas fa-copy mr-1" aria-hidden="true"></i>
+                        Copy Result
+                    </button>
+                    <button id="clearButton" 
+                            class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors text-sm focus:outline-none focus:ring-2 focus:ring-gray-400">
+                        <i class="fas fa-trash mr-1" aria-hidden="true"></i>
+                        Clear All
+                    </button>
+                    <button id="historyButton" 
+                            class="bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg transition-colors text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                        <i class="fas fa-history mr-1" aria-hidden="true"></i>
+                        History
+                    </button>
+                </div>
+                
+                <div id="status" 
+                     class="hidden p-3 rounded-lg" 
+                     role="status" 
+                     aria-live="polite">
+                    <p id="statusMessage" class="font-medium text-sm"></p>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <!-- Voice Status Indicator -->
+    <div id="voiceStatus" 
+         class="fixed bottom-20 left-1/2 transform -translate-x-1/2 bg-red-500 text-white px-4 py-2 rounded-full hidden"
+         role="status"
+         aria-live="polite">
+        <div class="flex items-center space-x-2">
+            <div class="loading-dots">
+                <span></span><span></span><span></span>
+            </div>
+            <span>Listening...</span>
+        </div>
+    </div>
+    
+    <!-- History Modal -->
+    <div id="historyModal" 
+         class="fixed inset-0 z-50 hidden items-center justify-center bg-black bg-opacity-50"
+         role="dialog"
+         aria-labelledby="history-title"
+         aria-modal="true">
+        <div class="bg-white text-gray-900 rounded-lg w-full max-w-4xl max-h-96 overflow-hidden">
+            <header class="flex items-center justify-between p-4 border-b">
+                <h3 id="history-title" class="text-lg font-semibold">Activity History</h3>
+                <button id="closeHistory" 
+                        class="text-gray-600 hover:text-black p-1 rounded focus:outline-none focus:ring-2 focus:ring-gray-400"
+                        aria-label="Close history modal">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </header>
+            <div id="historyContent" class="p-4 overflow-y-auto max-h-80">
+                <div id="historyList" class="space-y-3">
+                    <!-- History items will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+    const API_BASE_URL = 'http://127.0.0.1:5510';
+        let isConnected = false;
+        let recognition = null;
+        let isListening = false;
+        let latestAIResponse = '';
+        let currentLanguage = 'en-US';
+        let csrfToken = '';
+        
+        // Speech Recognition Setup
+        const isSpeechRecognitionSupported = 'SpeechRecognition' in window || 'webkitSpeechRecognition' in window;
+        
+        if (isSpeechRecognitionSupported) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = true;
+            
+            recognition.onstart = () => {
+                isListening = true;
+                updateVoiceStatus(true);
+                document.getElementById('voiceButton').classList.add('bg-red-600');
+                document.getElementById('voiceButton').setAttribute('aria-label', 'Stop voice input');
+            };
+            
+            recognition.onresult = (event) => {
+                const transcript = Array.from(event.results)
+                    .map(result => result[0])
+                    .map(result => result.transcript)
+                    .join('');
+                document.getElementById('chatInput').value = transcript;
+            };
+            
+            recognition.onend = () => {
+                isListening = false;
+                updateVoiceStatus(false);
+                document.getElementById('voiceButton').classList.remove('bg-red-600');
+                document.getElementById('voiceButton').setAttribute('aria-label', 'Start voice input');
+                
+                const inputValue = document.getElementById('chatInput').value.trim();
+                if (inputValue) {
+                    sendMessage();
+                }
+            };
+            
+            recognition.onerror = (event) => {
+                isListening = false;
+                updateVoiceStatus(false);
+                console.error('Speech recognition error:', event.error);
+                showStatus(`Voice input error: ${event.error}`, 'error');
+            };
+        } else {
+            document.getElementById('voiceButton').disabled = true;
+            document.getElementById('voiceButton').title = 'Voice input not supported in your browser';
+        }
+        
+        // Initialize application
+        document.addEventListener('DOMContentLoaded', async () => {
+            await initializeApp();
+            setupEventListeners();
+            checkConnection();
+        });
+        
+        async function initializeApp() {
+            // Get CSRF token
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/csrf-token`);
+                if (response.ok) {
+                    const data = await response.json();
+                    csrfToken = data.csrf_token;
+                }
+            } catch (error) {
+                console.error('Failed to get CSRF token:', error);
+            }
+            
+            // Load supported languages
+            await loadLanguages();
+            
+            // Set initial focus
+            document.getElementById('chatInput').focus();
+        }
+        
+        async function loadLanguages() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/languages`);
+                if (response.ok) {
+                    const data = await response.json();
+                    const select = document.getElementById('languageSelect');
+                    select.innerHTML = '';
+                    
+                    Object.entries(data.languages).forEach(([code, name]) => {
+                        const option = document.createElement('option');
+                        option.value = code;
+                        option.textContent = name;
+                        if (code === 'en-US') option.selected = true;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Failed to load languages:', error);
+            }
+        }
+        
+        function setupEventListeners() {
+            // Language selection
+            document.getElementById('languageSelect').addEventListener('change', (e) => {
+                currentLanguage = e.target.value;
+                if (recognition) {
+                    recognition.lang = currentLanguage;
+                }
+            });
+            
+            // Voice input
+            document.getElementById('voiceButton').addEventListener('click', toggleVoiceInput);
+            
+            // Send message
+            document.getElementById('sendButton').addEventListener('click', sendMessage);
+            
+            // Welcome TTS button (avoid inline onclick quoting issues)
+            const welcomeBtn = document.getElementById('welcomeTTSButton');
+            if (welcomeBtn) {
+                welcomeBtn.addEventListener('click', () => {
+                    playTTS("Hello! I'm Fahad AI. Ask me to generate content for you. I support multiple languages and can help with various writing tasks.");
+                });
+            }
+            
+            // Chat input keyboard shortcuts
+            document.getElementById('chatInput').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    if (e.ctrlKey) {
+                        e.preventDefault();
+                        sendMessage();
+                    }
+                }
+            });
+            
+            // Humanizer functions
+            document.getElementById('humanizeBtn').addEventListener('click', humanizeContent);
+            document.getElementById('humanizeBtn').addEventListener('click', humanizeContent);
+
+            document.getElementById('transferButton').addEventListener('click', transferToHumanizer);
+            document.getElementById('copyButton').addEventListener('click', copyToClipboard);
+            document.getElementById('clearButton').addEventListener('click', clearAll);
+            
+            // History modal
+            document.getElementById('historyButton').addEventListener('click', showHistory);
+            document.getElementById('closeHistory').addEventListener('click', closeHistory);
+            
+            // Close modal on backdrop click
+            document.getElementById('historyModal').addEventListener('click', (e) => {
+                if (e.target === e.currentTarget) {
+                    closeHistory();
+                }
+            });
+            
+            // Keyboard navigation for modal
+            document.getElementById('historyModal').addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeHistory();
+                }
+            });
+        }
+        
+        async function checkConnection() {
+            updateConnectionStatus('connecting', 'Connecting...');
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.csrf_token) {
+                        csrfToken = data.csrf_token;
+                    }
+                    updateConnectionStatus('connected', 'Connected');
+                    isConnected = true;
+                } else {
+                    throw new Error('Health check failed');
+                }
+            } catch (error) {
+                console.error('Connection check failed:', error);
+                updateConnectionStatus('error', 'Connection Failed');
+                isConnected = false;
+            }
+        }
+        
+        function updateConnectionStatus(status, text) {
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+            
+            statusDot.className = `status-dot status-${status}`;
+            statusText.textContent = text;
+            
+            // Enable/disable buttons based on connection
+            const buttonsToToggle = ['sendButton', 'humanizeBtn'];
+            buttonsToToggle.forEach(buttonId => {
+                document.getElementById(buttonId).disabled = !isConnected;
+            });
+        }
+        
+        function toggleVoiceInput() {
+            if (!isSpeechRecognitionSupported) {
+                showStatus('Voice input not supported in your browser', 'error');
+                return;
+            }
+            
+            if (isListening) {
+                recognition.stop();
+            } else {
+                recognition.lang = currentLanguage;
+                recognition.start();
+            }
+        }
+        
+        function updateVoiceStatus(listening) {
+            const voiceStatus = document.getElementById('voiceStatus');
+            if (listening) {
+                voiceStatus.classList.remove('hidden');
+            } else {
+                voiceStatus.classList.add('hidden');
+            }
+        }
+        
+        async function sendMessage() {
+            const messageInput = document.getElementById('chatInput');
+            const message = messageInput.value.trim();
+            
+            if (!message) return;
+            if (!isConnected) {
+                showStatus('Not connected to server. Please wait and try again.', 'error');
+                return;
+            }
+            
+            // Sanitize input using DOMPurify
+            const sanitizedMessage = DOMPurify.sanitize(message, { ALLOWED_TAGS: [] });
+            
+            // Add user message to chat
+            addMessage(sanitizedMessage, 'user');
+            messageInput.value = '';
+            
+            // Show loading state
+            showLoading();
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/chat`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        message: sanitizedMessage,
+                        language: currentLanguage
+                    })
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                hideLoading();
+                addMessage(data.response, 'ai');
+                latestAIResponse = data.response;
+                document.getElementById('transferButton').disabled = false;
+                
+            } catch (error) {
+                hideLoading();
+                console.error('Send message error:', error);
+                addMessage(`Error: ${error.message}`, 'error');
+                showStatus(`Failed to send message: ${error.message}`, 'error');
+            }
+        }
+        
+        function addMessage(content, type) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message ' + getMessageClass(type);
+            messageDiv.setAttribute('role', 'article');
+            
+            const avatar = getAvatarInfo(type);
+            const timestamp = new Date().toLocaleTimeString();
+            
+            // Sanitize content for display
+            const safeContent = DOMPurify.sanitize(content, { ALLOWED_TAGS: [] });
+            
+            messageDiv.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="avatar ${avatar.class}" aria-hidden="true">${avatar.letter}</div>
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="font-medium">${avatar.name}</span>
+                            <span class="text-xs text-gray-400">${timestamp}</span>
+                        </div>
+                        <p class="whitespace-pre-wrap">${safeContent}</p>
+                    </div>
+                    ${type === 'ai' ? `
+                        <button onclick="playTTS('${safeContent.replace(/'/g, "\\'")}')" 
+                                class="text-purple-300 hover:text-purple-100 p-1 rounded focus:outline-none focus:ring-2 focus:ring-purple-400"
+                                aria-label="Play audio for this message">
+                            <i class="fas fa-volume-up" aria-hidden="true"></i>
+                        </button>
+                    ` : ''}
+                </div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        function getMessageClass(type) {
+            const classes = {
+                'user': 'user-message',
+                'ai': 'ai-message',
+                'error': 'error-message'
+            };
+            return classes[type] || 'ai-message';
+        }
+        
+        function getAvatarInfo(type) {
+            const avatars = {
+                'user': { class: 'user-avatar', letter: 'U', name: 'You' },
+                'ai': { class: 'ai-avatar', letter: 'F', name: 'Fahad AI' },
+                'error': { class: 'error-avatar', letter: '!', name: 'Error' }
+            };
+            return avatars[type] || avatars['ai'];
+        }
+        
+        function showLoading() {
+            const chatMessages = document.getElementById('chatMessages');
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'loadingIndicator';
+            loadingDiv.className = 'message ai-message';
+            loadingDiv.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="avatar ai-avatar" aria-hidden="true">F</div>
+                    <div class="flex-1">
+                        <div class="font-medium mb-1">Fahad AI</div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-gray-400">Thinking</span>
+                            <div class="loading-dots" aria-label="Loading">
+                                <span></span><span></span><span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            chatMessages.appendChild(loadingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        function hideLoading() {
+            const loading = document.getElementById('loadingIndicator');
+            if (loading) loading.remove();
+        }
+        
+        async function playTTS(text) {
+            if (!text) return;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/tts`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        text: text,
+                        language: currentLanguage
+                    })
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const audio = new Audio(URL.createObjectURL(blob));
+                    audio.play();
+                } else {
+                    throw new Error('TTS service unavailable');
+                }
+            } catch (error) {
+                console.error('TTS error:', error);
+                // Fallback to browser TTS if available
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = currentLanguage;
+                    speechSynthesis.speak(utterance);
+                }
+            }
+        }
+        
+        async function humanizeContent() {
+            const inputText = document.getElementById('inputText').value.trim();
+            const style = document.getElementById('styleSelect').value;
+            const keywordsInput = document.getElementById('keywords').value.trim();
+            const keywords = keywordsInput ? keywordsInput.split(',').map(k => k.trim()).filter(k => k) : [];
+            
+            if (!inputText) {
+                showStatus('Please enter some text to humanize.', 'error');
+                document.getElementById('inputText').focus();
+                return;
+            }
+            
+            if (!isConnected) {
+                showStatus('Not connected to server. Please wait and try again.', 'error');
+                return;
+            }
+            
+            // Sanitize input
+            const sanitizedText = DOMPurify.sanitize(inputText, { ALLOWED_TAGS: [] });
+            const sanitizedKeywords = keywords.map(k => DOMPurify.sanitize(k, { ALLOWED_TAGS: [] }));
+            
+            const button = document.getElementById('humanizeBtn');
+            const originalText = button.innerHTML;
+            
+            button.disabled = true;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Processing...';
+            showStatus('Processing your content...', 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/humanize`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        text: sanitizedText,
+                        style: style,
+                        seo_keywords: sanitizedKeywords
+                    })
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                
+                if (!result.success) {
+                    throw new Error(result.error || 'Unknown error from server');
+                }
+                
+                displayHumanizedResult(result);
+                showStatus('Content humanized successfully!', 'success');
+                document.getElementById('copyButton').disabled = false;
+                
+            } catch (error) {
+                console.error('Humanize error:', error);
+                showStatus(`Error: ${error.message}`, 'error');
+            } finally {
+                button.disabled = false;
+                button.innerHTML = originalText;
+            }
+        }
+        
+        function displayHumanizedResult(result) {
+            const outputDiv = document.getElementById('outputContent');
+            const safeText = DOMPurify.sanitize(result.humanized_text);
+            
+            outputDiv.innerHTML = `
+                <div class="bg-green-900 bg-opacity-30 border border-green-500 rounded-lg p-4">
+                    <h4 class="font-semibold text-green-300 mb-2">Humanized Content</h4>
+                    <div class="whitespace-pre-wrap text-gray-200 mb-3">${safeText}</div>
+                    ${result.original_length ? `
+                        <div class="text-sm text-green-400">
+                            <strong>Stats:</strong> ${result.original_length} → ${result.humanized_length} characters
+                            ${result.note ? `<br><em>Note: ${result.note}</em>` : ''}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+        
+        function transferToHumanizer() {
+            if (latestAIResponse) {
+                document.getElementById('inputText').value = latestAIResponse;
+                document.getElementById('inputText').focus();
+                showStatus('Content transferred successfully!', 'success');
+                
+                // Smooth scroll to humanizer section
+                document.getElementById('inputText').scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'center' 
+                });
+            } else {
+                showStatus('No AI response available to transfer.', 'error');
+            }
+        }
+        
+        async function copyToClipboard() {
+            const outputDiv = document.getElementById('outputContent');
+            const textContent = outputDiv.textContent || outputDiv.innerText || '';
+            
+            if (!textContent || textContent.includes('Your humanized content will appear here')) {
+                showStatus('No content to copy!', 'error');
+                return;
+            }
+            
+            try {
+                if (navigator.clipboard) {
+                    await navigator.clipboard.writeText(textContent);
+                } else {
+                    // Fallback for older browsers
+                    const textarea = document.createElement('textarea');
+                    textarea.value = textContent;
+                    textarea.style.position = 'fixed';
+                    textarea.style.opacity = '0';
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                }
+                showStatus('Content copied to clipboard!', 'success');
+            } catch (error) {
+                console.error('Copy failed:', error);
+                showStatus('Failed to copy content. Please select and copy manually.', 'error');
+            }
+        }
+        
+        function clearAll() {
+            document.getElementById('inputText').value = '';
+            document.getElementById('keywords').value = '';
+            document.getElementById('outputContent').innerHTML = 
+                '<p class="text-gray-500 italic">Your humanized content will appear here...</p>';
+            document.getElementById('copyButton').disabled = true;
+            hideStatus();
+            document.getElementById('inputText').focus();
+        }
+        
+        async function showHistory() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/history`, {
+                    credentials: 'include'
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    displayHistory(data);
+                    document.getElementById('historyModal').classList.remove('hidden');
+                    document.getElementById('historyModal').style.display = 'flex';
+                    
+                    // Focus management for accessibility
+                    document.getElementById('closeHistory').focus();
+                } else {
+                    showStatus('Failed to load history', 'error');
+                }
+            } catch (error) {
+                console.error('History error:', error);
+                showStatus('Failed to load history', 'error');
+            }
+        }
+        
+        function displayHistory(data) {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+            
+            if (!data.chat_history.length && !data.humanize_history.length) {
+                historyList.innerHTML = '<p class="text-sm text-gray-600">No history available.</p>';
+                return;
+            }
+            
+            // Combine and sort history items
+            const allHistory = [
+                ...data.chat_history.map(item => ({...item, type: 'chat'})),
+                ...data.humanize_history.map(item => ({...item, type: 'humanize'}))
+            ].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            
+            allHistory.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'p-3 border border-gray-200 rounded-lg';
+                
+                const date = new Date(item.timestamp).toLocaleString();
+                
+                if (item.type === 'chat') {
+                    div.innerHTML = `
+                        <div class="text-xs text-gray-500">${date}</div>
+                        <div class="mt-1 text-sm">
+                            <strong>${item.message_type === 'user' ? 'You' : 'AI'}:</strong> 
+                            ${DOMPurify.sanitize(item.content.substring(0, 200))}
+                            ${item.content.length > 200 ? '...' : ''}
+                        </div>
+                    `;
+                } else {
+                    div.innerHTML = `
+                        <div class="text-xs text-gray-500">
+                            ${date} — <span class="text-gray-600">Style: ${item.style}</span>
+                        </div>
+                        <div class="mt-1 text-sm">
+                            <strong>Original:</strong> ${DOMPurify.sanitize(item.original_text.substring(0, 100))}...
+                            <br>
+                            <strong>Humanized:</strong> ${DOMPurify.sanitize(item.humanized_text.substring(0, 100))}...
+                        </div>
+                    `;
+                }
+                
+                historyList.appendChild(div);
+            });
+        }
+        
+        function closeHistory() {
+            document.getElementById('historyModal').classList.add('hidden');
+            document.getElementById('historyModal').style.display = 'none';
+            
+            // Return focus to history button
+            document.getElementById('historyButton').focus();
+        }
+        
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            const statusMessage = document.getElementById('statusMessage');
+            
+            statusMessage.textContent = message;
+            statusDiv.className = `p-3 rounded-lg ${getStatusClass(type)}`;
+            statusDiv.classList.remove('hidden');
+            
+            // Auto-hide success and info messages
+            if (type === 'success' || type === 'info') {
+                setTimeout(() => hideStatus(), 5000);
+            }
+        }
+        
+        function hideStatus() {
+            const statusDiv = document.getElementById('status');
+            statusDiv.classList.add('hidden');
+        }
+        
+        function getStatusClass(type) {
+            const classes = {
+                'success': 'bg-green-900 bg-opacity-30 text-green-300 border border-green-500',
+                'error': 'bg-red-900 bg-opacity-30 text-red-300 border border-red-500',
+                'info': 'bg-blue-900 bg-opacity-30 text-blue-300 border border-blue-500'
+            };
+            return classes[type] || 'bg-gray-800 text-gray-300 border border-gray-600';
+        }
+        
+        // Connection monitoring
+        setInterval(() => {
+            if (!isConnected) {
+                checkConnection();
+            }
+        }, 30000);
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Ctrl/Cmd + / for help
+            if ((e.ctrlKey || e.metaKey) && e.key === '/') {
+                e.preventDefault();
+                showStatus('Shortcuts: Ctrl+Enter to send message, Ctrl+H for humanize, Ctrl+T for transfer', 'info');
+            }
+            
+            // Ctrl/Cmd + H for humanize
+            if ((e.ctrlKey || e.metaKey) && e.key === 'h') {
+                e.preventDefault();
+                document.getElementById('humanizeBtn').click();
+            }
+            
+            // Ctrl/Cmd + T for transfer
+            if ((e.ctrlKey || e.metaKey) && e.key === 't') {
+                e.preventDefault();
+                if (!document.getElementById('transferButton').disabled) {
+                    transferToHumanizer();
+                }
+            }
+        });
+        
+        // Error handling for unhandled promise rejections
+        window.addEventListener('unhandledrejection', (event) => {
+            console.error('Unhandled promise rejection:', event.reason);
+            showStatus('An unexpected error occurred. Please try again.', 'error');
+        });
+    </script>
+</body>
+</html>

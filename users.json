@@ -1,0 +1,8 @@
+[
+  {
+    "name": "Fahad",
+    "email": "fahadmughal685@gmail.com",
+    "password_hash": "scrypt:32768:8:1$hHaxCBbz541BIYT0$4fccb9f2eb879ae07ca1e108e807655be6d78164f14324bfb051af4f78cafbdf57dbfd1ff6bdd1a0b06a218c6b8db331601c91bfa8b02b87af4bd6ca4f2f1531",
+    "created": 1760967889
+  }
+]
